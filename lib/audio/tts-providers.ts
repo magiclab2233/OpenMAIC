@@ -130,6 +130,9 @@ export async function generateTTS(
     case 'qwen-tts':
       return await generateQwenTTS(config, text);
 
+    case 'senseaudio-tts':
+      return await generateSenseAudioTTS(config, text);
+
     case 'browser-native-tts':
       throw new Error(
         'Browser Native TTS must be handled client-side using Web Speech API. This provider cannot be used on the server.',
@@ -324,6 +327,59 @@ async function generateQwenTTS(config: TTSModelConfig, text: string): Promise<TT
   return {
     audio: new Uint8Array(arrayBuffer),
     format: 'wav', // Qwen3 TTS returns WAV format
+  };
+}
+
+/**
+ * SenseAudio TTS implementation (https://senseaudio.cn)
+ */
+async function generateSenseAudioTTS(
+  config: TTSModelConfig,
+  text: string,
+): Promise<TTSGenerationResult> {
+  const baseUrl = config.baseUrl || TTS_PROVIDERS['senseaudio-tts'].defaultBaseUrl;
+
+  const response = await fetch(`${baseUrl}/t2a_v2`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'senseaudio-tts-1.5-260319',
+      text: text,
+      voice_setting: {
+        voice_id: config.voice || 'female_0035_a',
+      },
+      audio_setting: {
+        format: 'mp3',
+        sample_rate: 32000,
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => response.statusText);
+    throw new Error(`SenseAudio TTS API error: ${errorText}`);
+  }
+
+  const data = await response.json();
+  
+  if (!data.data?.audio) {
+    throw new Error(`SenseAudio TTS error: No audio data in response. Response: ${JSON.stringify(data)}`);
+  }
+
+  // The audio is returned as a hex string according to the docs `xxd -r -p`
+  // We need to convert the hex string back to a Uint8Array
+  const hexString = data.data.audio;
+  const audioBytes = new Uint8Array(hexString.length / 2);
+  for (let i = 0; i < hexString.length; i += 2) {
+    audioBytes[i / 2] = parseInt(hexString.substr(i, 2), 16);
+  }
+
+  return {
+    audio: audioBytes,
+    format: 'mp3',
   };
 }
 

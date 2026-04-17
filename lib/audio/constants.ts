@@ -606,6 +606,31 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
     supportedFormats: ['mp3', 'wav', 'pcm'],
   },
 
+  'senseaudio-tts': {
+    id: 'senseaudio-tts',
+    name: 'SenseAudio TTS',
+    requiresApiKey: true,
+    defaultBaseUrl: 'https://api.senseaudio.cn/v1',
+    voices: [
+      {
+        id: 'female_0035_a',
+        name: '内容剖析 (female_0035_a)',
+        language: 'zh',
+        gender: 'female',
+        description: '内容剖析',
+      },
+      {
+        id: 'male_0004_a',
+        name: '默认男声 (male_0004_a)',
+        language: 'zh',
+        gender: 'male',
+        description: '默认男声',
+      }
+    ],
+    supportedFormats: ['mp3', 'wav', 'flac'],
+    speedRange: { min: 0.5, max: 2.0, default: 1.0 },
+  },
+
   'browser-native-tts': {
     id: 'browser-native-tts',
     name: '浏览器原生 (Web Speech API)',
@@ -833,6 +858,7 @@ export const DEFAULT_TTS_VOICES: Record<TTSProviderId, string> = {
   'azure-tts': 'zh-CN-XiaoxiaoNeural',
   'glm-tts': 'tongtong',
   'qwen-tts': 'Cherry',
+  'senseaudio-tts': 'female_0035_a',
   'browser-native-tts': 'default',
 };
 
