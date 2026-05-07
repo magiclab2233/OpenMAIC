@@ -254,22 +254,24 @@ const getDefaultProvidersConfig = (): ProvidersConfig => {
 
 // Initialize default audio config
 const getDefaultAudioConfig = () => ({
-  ttsProviderId: 'browser-native-tts' as TTSProviderId,
-  ttsVoice: 'default',
+  ttsProviderId: 'senseaudio-tts' as TTSProviderId,
+  ttsVoice: 'female_0035_a',
   ttsSpeed: 1.0,
-  asrProviderId: 'browser-native' as ASRProviderId,
+  asrProviderId: 'senseaudio-asr' as ASRProviderId,
   asrLanguage: 'zh',
   ttsProvidersConfig: {
-    'openai-tts': { apiKey: '', baseUrl: '', enabled: true },
+    'openai-tts': { apiKey: '', baseUrl: '', enabled: false },
     'azure-tts': { apiKey: '', baseUrl: '', enabled: false },
     'glm-tts': { apiKey: '', baseUrl: '', enabled: false },
     'qwen-tts': { apiKey: '', baseUrl: '', enabled: false },
+    'senseaudio-tts': { apiKey: '', baseUrl: '', enabled: true },
     'browser-native-tts': { apiKey: '', baseUrl: '', enabled: true },
   } as Record<TTSProviderId, { apiKey: string; baseUrl: string; enabled: boolean }>,
   asrProvidersConfig: {
-    'openai-whisper': { apiKey: '', baseUrl: '', enabled: true },
+    'openai-whisper': { apiKey: '', baseUrl: '', enabled: false },
     'browser-native': { apiKey: '', baseUrl: '', enabled: true },
     'qwen-asr': { apiKey: '', baseUrl: '', enabled: false },
+    'senseaudio-asr': { apiKey: '', baseUrl: '', enabled: true },
   } as Record<ASRProviderId, { apiKey: string; baseUrl: string; enabled: boolean }>,
 });
 

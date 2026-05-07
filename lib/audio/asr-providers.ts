@@ -184,6 +184,9 @@ export async function transcribeAudio(
     case 'qwen-asr':
       return await transcribeQwenASR(config, audioBuffer);
 
+    case 'senseaudio-asr':
+      return await transcribeSenseAudioASR(config, audioBuffer);
+
     default:
       throw new Error(`Unsupported ASR provider: ${config.providerId}`);
   }
@@ -324,6 +327,51 @@ async function transcribeQwenASR(
   // Extract text from first content item
   const transcribedText = messageContent[0]?.text || '';
   return { text: transcribedText };
+}
+
+/**
+ * SenseAudio ASR implementation (OpenAI-compatible transcription endpoint)
+ */
+async function transcribeSenseAudioASR(
+  config: ASRModelConfig,
+  audioBuffer: Buffer | Blob,
+): Promise<ASRTranscriptionResult> {
+  const baseUrl = config.baseUrl || ASR_PROVIDERS['senseaudio-asr'].defaultBaseUrl;
+
+  // Convert Buffer to Blob if needed
+  let blob: Blob;
+  if (audioBuffer instanceof Buffer) {
+    blob = new Blob(
+      [audioBuffer.buffer.slice(audioBuffer.byteOffset, audioBuffer.byteOffset + audioBuffer.byteLength) as ArrayBuffer],
+      { type: 'audio/webm' },
+    );
+  } else {
+    blob = audioBuffer as Blob;
+  }
+
+  const formData = new FormData();
+  formData.append('file', blob, 'audio.webm');
+  formData.append('model', 'sense-asr');
+  if (config.language && config.language !== 'auto') {
+    formData.append('language', config.language);
+  }
+  formData.append('response_format', 'text');
+
+  const response = await fetch(`${baseUrl}/audio/transcriptions`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.apiKey}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => response.statusText);
+    throw new Error(`SenseAudio ASR API error: ${errorText}`);
+  }
+
+  const text = await response.text();
+  return { text: text.trim() };
 }
 
 /**

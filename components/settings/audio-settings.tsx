@@ -49,6 +49,7 @@ function getASRProviderName(providerId: ASRProviderId, t: (key: string) => strin
     'openai-whisper': t('settings.providerOpenAIWhisper'),
     'browser-native': t('settings.providerBrowserNative'),
     'qwen-asr': t('settings.providerQwenASR'),
+    'senseaudio-asr': 'SenseAudio ASR',
   };
   return names[providerId];
 }
@@ -977,6 +978,9 @@ export function AudioSettings({ onSave }: AudioSettingsProps = {}) {
                     break;
                   case 'qwen-asr':
                     endpointPath = '/services/aigc/multimodal-generation/generation';
+                    break;
+                  case 'senseaudio-asr':
+                    endpointPath = '/audio/transcriptions';
                     break;
                   default:
                     endpointPath = '';
